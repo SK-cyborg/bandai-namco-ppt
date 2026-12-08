@@ -102,23 +102,32 @@ st.markdown("""
         background-color: #21262d;
         border-left-color: #FFCC00;
     }
-    /* Prevent metric value truncation and ensure clean spacing */
-    [data-testid="stMetricValue"] {
-        font-size: 1.55rem !important;
-        line-height: 1.25 !important;
+    /* Prevent metric label, value, and delta truncation */
+    [data-testid="stMetricLabel"],
+    [data-testid="stMetricLabel"] > div,
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] > div,
+    [data-testid="stMetricDelta"],
+    [data-testid="stMetricDelta"] > div {
         white-space: normal !important;
         overflow: visible !important;
-        text-overflow: unset !important;
+        text-overflow: clip !important;
+        max-width: 100% !important;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 1.45rem !important;
+        line-height: 1.25 !important;
     }
     [data-testid="stMetricDelta"] {
-        font-size: 0.85rem !important;
-        white-space: normal !important;
+        font-size: 0.82rem !important;
+        line-height: 1.3 !important;
     }
     [data-testid="stMetric"] {
         background-color: #161b22;
         border: 1px solid #2b313e;
         border-radius: 8px;
         padding: 0.9rem 1rem;
+        min-height: 125px;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -307,13 +316,13 @@ st.markdown('<div class="section-sub">Corporate profile, financial performance, 
 
 m1, m2, m3, m4 = st.columns(4, gap="medium")
 with m1:
-    st.metric("Founded (Merger)", "Sept 29, 2005", "Bandai (1950) + Namco (1955)")
+    st.metric("Founded", "Sept 29, 2005", "Bandai '50 + Namco '55")
 with m2:
     st.metric("Headquarters", "Minato, Tokyo", "Japan")
 with m3:
-    st.metric("Consolidated Revenue", "¥1.35 Trillion", "~$8.59B USD (FY2026)")
+    st.metric("Revenue", "¥1.35 Trillion", "~$8.59B USD (FY26)")
 with m4:
-    st.metric("Global Workforce", "11,345+ Core", "+13,800 Temp & Retail Staff")
+    st.metric("Workforce", "11,345+ Core", "+13,800 Temp/Retail")
 
 st.markdown("")
 col1, col2 = st.columns([1.15, 1], gap="large")
@@ -684,7 +693,7 @@ s1, s2, s3 = st.columns(3, gap="medium")
 with s1:
     st.metric("Quiz Score", f"{correct_count} / {total_q}", f"{pct}% Accuracy")
 with s2:
-    st.metric("Revenue Scale", "¥1.35 Trillion", "~$8.59B USD (FY2026)")
+    st.metric("Revenue Scale", "¥1.35 Trillion", "~$8.59B USD (FY26)")
 with s3:
     st.metric("2050 Climate Goal", "Net Zero", "35% Cut by 2030")
 
