@@ -242,6 +242,12 @@ if "quiz_answers" not in st.session_state:
 if "quiz_submitted" not in st.session_state:
     st.session_state.quiz_submitted = False
 
+def reset_quiz():
+    st.session_state.quiz_answers = {}
+    st.session_state.quiz_submitted = False
+    for idx in range(len(QUIZ_QUESTIONS)):
+        st.session_state[f"q_radio_{idx}"] = None
+
 # Sidebar Quick-Jump Navigation (Single Page)
 with st.sidebar:
     st.title("🎮 Bandai Namco")
@@ -631,33 +637,32 @@ for idx, item in enumerate(QUIZ_QUESTIONS):
     target_col = q_col1 if idx < 5 else q_col2
     with target_col:
         st.markdown(f'<div class="quiz-box"><strong>{item["q"]}</strong></div>', unsafe_allow_html=True)
-        default_val = st.session_state.quiz_answers.get(idx, None)
         choice = st.radio(
             f"Select an answer for Question {idx + 1}:",
             item["options"],
-            index=item["options"].index(default_val) if default_val in item["options"] else 0,
+            index=None,
             key=f"q_radio_{idx}",
             label_visibility="collapsed"
         )
-        st.session_state.quiz_answers[idx] = choice
+        if choice is not None:
+            st.session_state.quiz_answers[idx] = choice
 
         if st.session_state.quiz_submitted:
             if choice == item["answer"]:
                 st.success(f"Correct! ({item['answer']})")
+            elif choice is None:
+                st.warning(f"Unanswered — Correct answer: {item['answer']}")
             else:
                 st.error(f"Incorrect — Correct answer: {item['answer']}")
 
 st.markdown("")
 c_sub, c_rst = st.columns(2, gap="medium")
 with c_sub:
-    if st.button("✅ Submit Quiz", type="primary", use_container_width=True):
+    if st.button("✅ Submit Quiz", type="primary", use_container_width=True, key="submit_quiz_top"):
         st.session_state.quiz_submitted = True
         st.rerun()
 with c_rst:
-    if st.button("🔄 Reset Quiz Answers", use_container_width=True):
-        st.session_state.quiz_answers = {}
-        st.session_state.quiz_submitted = False
-        st.rerun()
+    st.button("🔄 Reset Quiz Answers", use_container_width=True, on_click=reset_quiz, key="reset_quiz_top")
 
 st.markdown("---")
 
@@ -713,3 +718,4 @@ with col_rev:
             "Status": "✅ Pass" if is_right else "❌ Review"
         })
     st.dataframe(pd.DataFrame(review_rows), use_container_width=True, hide_index=True)
+    st.button("🔄 Reset Quiz Answer Sheet", use_container_width=True, on_click=reset_quiz, key="reset_quiz_bottom")
